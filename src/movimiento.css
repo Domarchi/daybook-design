@@ -1,0 +1,165 @@
+/* @daybook/design — movimiento común dentro de las vistas.
+ *
+ * Adentro se trabaja todo el turno, así que el movimiento es corto y solo
+ * confirma algo o muestra qué cambió. Tres piezas, iguales en Parte Diario,
+ * Travel y Ticket. Se importa después de tokens.css:
+ *
+ *   import "@daybook/design/tokens.css";
+ *   import "@daybook/design/movimiento.css";
+ *
+ * No se usa al escribir, al filtrar ni en acciones que se repiten muchas
+ * veces por turno: ahí el movimiento demora y cansa. Tampoco al recargar
+ * datos que ya estaban a la vista.
+ *
+ * Con movimiento reducido nada se desplaza: las filas y el número aparecen en
+ * su lugar y el fondo del segmentado salta a la opción elegida.
+ *
+ * ── Filas que llegan ─────────────────────────────────────────────────────────
+ * Cuando una tabla o una lista termina su primera carga, las filas entran una
+ * tras otra en vez de reemplazar el esqueleto de golpe: suben 4 px y se funden
+ * en 180 ms, con 30 ms entre fila y fila. La app pone el número de la fila en
+ * --db-i; desde la octava entran todas juntas, así una lista larga no se queda
+ * esperando.
+ *
+ *   <tr class="db-row-in" style="--db-i: 0">…</tr>
+ *   <tr class="db-row-in" style="--db-i: 1">…</tr>
+ *
+ * Solo en la primera carga. Al filtrar, buscar u ordenar, las filas van sin
+ * la clase. La animación no se queda puesta al terminar: un menú con
+ * position: fixed dentro de la fila sigue ubicándose respecto de la pantalla.
+ *
+ * ── El fondo que se desliza en un segmentado ─────────────────────────────────
+ * En un control segmentado o en unas pestañas, el fondo de la opción elegida
+ * se mueve hasta la nueva en 220 ms en vez de saltar. La app mide la opción
+ * elegida (offsetLeft y offsetWidth, respecto de .db-seg) y pone las dos
+ * variables en el estilo en línea del fondo; después fuerza el cálculo (leer
+ * offsetWidth basta) y pone data-ready. Si todo llega junto, el fondo entra
+ * deslizándose desde la izquierda en la primera pintura. Vuelve a medir cuando
+ * cambia la opción y cuando cambia el ancho del control (ResizeObserver).
+ *
+ *   <div class="db-seg" role="group" aria-label="Estado">
+ *     <span class="db-seg-thumb mi-seg-fondo" aria-hidden="true"
+ *           style="--db-seg-x: 3px; --db-seg-w: 64px" data-ready></span>
+ *     <button type="button" aria-pressed="true">Todos</button>
+ *     <button type="button" aria-pressed="false">Pendientes</button>
+ *   </div>
+ *
+ * El paquete no fija el color ni la sombra del fondo: los pone la app con su
+ * propia clase o con --db-seg-thumb-bg. --db-seg-inset (0 por defecto) lo
+ * separa del borde de arriba y de abajo, para un contenedor con relleno. Las
+ * opciones tienen que ser transparentes; el fondo queda debajo de ellas y no
+ * recibe toques.
+ *
+ * Para pestañas con subrayado, .db-seg-thumb--line: una barra de 2 px abajo,
+ * del color de --db-seg-thumb-bg.
+ *
+ *   <div class="db-seg" role="tablist">
+ *     <span class="db-seg-thumb db-seg-thumb--line" aria-hidden="true" …></span>
+ *     <button role="tab" aria-selected="true">Resumen</button> …
+ *   </div>
+ *
+ * ── Un número que cambia ─────────────────────────────────────────────────────
+ * En una tarjeta de resumen, cuando la cifra cambia, la nueva entra desde
+ * abajo si sube y desde arriba si baja, en 200 ms. La app vuelve a montar el
+ * número (key = valor) con la clase según el sentido. Al cargar la vista, el
+ * número va sin clase: no se cuenta desde cero.
+ *
+ *   <span class="db-cifra"><span class="db-cifra-sube">13</span></span>
+ *   <span class="db-cifra"><span class="db-cifra-baja">11</span></span>
+ *
+ * .db-cifra tiene la altura de una línea y corta lo que sale de ella; el
+ * tamaño y la letra los pone la app en el mismo elemento o en uno de afuera.
+ */
+
+/* ── Filas que llegan ── */
+@media (prefers-reduced-motion: no-preference) {
+  .db-row-in {
+    /* backwards y no both: al terminar, la fila queda sin transform. */
+    animation: db-row-in 180ms var(--db-ease-out) backwards;
+    animation-delay: calc(min(var(--db-i, 0), 7) * 30ms);
+  }
+}
+
+@keyframes db-row-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+
+/* ── El fondo que se desliza en un segmentado ── */
+.db-seg {
+  position: relative;
+  /* El fondo va con z-index -1: queda sobre el fondo del control y bajo las
+     opciones, aunque ellas no tengan position. */
+  isolation: isolate;
+}
+
+.db-seg-thumb {
+  position: absolute;
+  top: var(--db-seg-inset, 0px);
+  bottom: var(--db-seg-inset, 0px);
+  left: 0;
+  z-index: -1;
+  width: var(--db-seg-w, 0px);
+  border-radius: var(--db-radius-small);
+  background: var(--db-seg-thumb-bg, transparent);
+  opacity: 0;
+  pointer-events: none;
+  transform: translateX(var(--db-seg-x, 0px));
+}
+
+.db-seg-thumb--line {
+  top: auto;
+  bottom: 0;
+  height: 2px;
+  border-radius: 1px;
+}
+
+.db-seg-thumb[data-ready] {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .db-seg-thumb[data-ready] {
+    transition:
+      transform var(--db-duration-move) var(--db-ease-out),
+      width var(--db-duration-move) var(--db-ease-out),
+      opacity var(--db-duration-fast) var(--db-ease-out);
+  }
+}
+
+/* ── Un número que cambia ── */
+.db-cifra {
+  /* inline-flex y no inline-block: con overflow: hidden, un inline-block se
+     alinea por su borde de abajo y la cifra quedaba más alta que el texto. */
+  display: inline-flex;
+  height: 1.2em;
+  height: 1lh;
+  overflow: hidden;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .db-cifra-sube {
+    animation: db-cifra-sube 200ms var(--db-ease-out);
+  }
+
+  .db-cifra-baja {
+    animation: db-cifra-baja 200ms var(--db-ease-out);
+  }
+}
+
+@keyframes db-cifra-sube {
+  from {
+    opacity: 0;
+    transform: translateY(60%);
+  }
+}
+
+@keyframes db-cifra-baja {
+  from {
+    opacity: 0;
+    transform: translateY(-60%);
+  }
+}

@@ -213,7 +213,9 @@ test("riel.css: la lista del riel usa solo variables que existen y se lee en los
   const nombres = new Set([...Object.keys(tokens.escala), ...Object.keys(tokens.light)]);
   const usadas = [...css.matchAll(/var\(--db-([a-z0-9-]+)/g)].map((m) => m[1]);
   assert.ok(usadas.length > 15);
-  assert.deepEqual(usadas.filter((n) => !nombres.has(n)), []);
+  // --db-rail-marker-y y -h los pone la app al medir la fila marcada (desde 0.11).
+  const deLaApp = new Set(["rail-marker-y", "rail-marker-h"]);
+  assert.deepEqual(usadas.filter((n) => !nombres.has(n) && !deLaApp.has(n)), []);
   // El ícono y el título de grupo empiezan donde el símbolo de la marca: 10 + 12 = 22 px.
   const px = (n) => Number.parseFloat(tokens.escala[n]);
   assert.equal(px("rail-inset") + px("rail-item-padding-x"), px("brand-block-padding-x"));
