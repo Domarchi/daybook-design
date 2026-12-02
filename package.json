@@ -1,7 +1,7 @@
 {
   "name": "@daybook/design",
-  "version": "0.11.0",
-  "description": "Tokens de diseño compartidos de la familia Daybook (Parte Diario, Travel y Ticket), los estilos comunes de carga y vacío, el sello de la familia (logo), la lista del riel y el movimiento común dentro de las vistas.",
+  "version": "0.12.0",
+  "description": "Tokens de diseño compartidos de la familia Daybook (Parte Diario, Travel y Ticket), los estilos comunes de carga y vacío, el sello de la familia (logo), la lista del riel el movimiento común dentro de las vistas y el correo de invitación.",
   "type": "module",
   "license": "UNLICENSED",
   "files": [
@@ -14,7 +14,11 @@
     "./riel.css": "./src/riel.css",
     "./movimiento.css": "./src/movimiento.css",
     "./tokens.json": "./src/tokens.json",
-    "./marca.css": "./dist/marca.css"
+    "./marca.css": "./dist/marca.css",
+    "./correo/invitacion": {
+      "types": "./src/correo/invitacion.d.ts",
+      "default": "./dist/correo/invitacion.mjs"
+    }
   },
   "scripts": {
     "build": "node scripts/build.mjs",

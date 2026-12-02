@@ -1,5 +1,21 @@
 # Cambios
 
+## 0.12.0 — 2026-12-02
+
+- Correo de invitación de la familia (export `@daybook/design/correo/invitacion`,
+  generado en `dist/correo/invitacion.mjs`): `buildInvitationEmail()` arma el
+  asunto, el texto de vista previa, el HTML y el texto plano del correo
+  «Activa tu cuenta» para `ticket` y `parte-diario`. Mismo sello, colores y
+  estructura que el correo de la guía de Ticket; botón VML para Outlook,
+  adaptable bajo 480 px, sin imágenes remotas.
+- El símbolo para correo: `src/marca/daybook-mark-correo.png` (96×96 sobre
+  grafito), dentro del módulo como `DAYBOOK_MARK_PNG_BASE64` para adjuntarlo en
+  línea con Content-ID `daybook-mark`.
+- Tipos en `src/correo/invitacion.d.ts`.
+- Pruebas: el export y sus tipos, las dos variantes, el símbolo idéntico al de
+  `src/marca/`, el escape de nombre, organización y enlace, y que solo se
+  acepten enlaces web sin credenciales.
+
 ## 0.11.0 — 2026-12-02
 
 - `riel.css`, la raya que se desliza: `.db-rail-marker`, una pieza que va

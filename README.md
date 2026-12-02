@@ -11,6 +11,7 @@ Un cambio aquí llega a las tres apps subiendo la versión en cada una; nadie vu
 - `dist/marca.css` — el **sello de la familia**: `.db-lockup` (símbolo 48 px + DAYBOOK + producto en dorado, todo a la misma medida en las tres apps), `.db-lockup-descriptor`, `.db-mark` / `.db-mark--large` y `.db-brand-block` (bloque de marca del riel). Generado desde `src/marca.css` con el símbolo de `src/marca/` dentro; el marcado está en su cabecera.
 - `src/riel.css` — la **lista del riel**, debajo del bloque de marca: `.db-rail-nav`, `.db-rail-section` (título de grupo), `.db-rail-link` (fila de 44 px, marcada con `aria-current`), `.db-rail-count` (número; `--alert` en dorado cuando pide atención) y `.db-rail-divider`. Cada app conserva sus secciones y su pie; lo común es cómo se ven. Escrito a mano, solo con variables del paquete. Desde 0.11, `.db-rail-marker`: la raya dorada que se desliza hasta la fila marcada.
 - `src/movimiento.css` — el **movimiento común dentro de las vistas** (desde 0.11): `.db-row-in` (filas que llegan en cascada), `.db-seg` / `.db-seg-thumb` (el fondo que se desliza en un segmentado o unas pestañas) y `.db-cifra` (un número que cambia). Ver «Movimiento adentro» más abajo.
+- `dist/correo/invitacion.mjs` — el **correo de invitación de la familia** (desde 0.12): `buildInvitationEmail()` arma el HTML y el texto del correo «Activa tu cuenta» de Ticket o Parte Diario. Generado desde `src/correo/invitacion.mjs` con el símbolo en PNG dentro; tipos en `src/correo/invitacion.d.ts`. Ver «Correo de invitación» más abajo.
 
 | Grupo | Variables |
 |---|---|
@@ -163,6 +164,34 @@ export function useRailMarker(activo: string) {
 La pieza va en el JSX sin `style` ni `data-ready`: los pone el efecto, y si React
 también los manejara los pisaría en el render siguiente. `offsetTop` se mide respecto
 de `.db-rail-scroll` mientras nada entre la lista y el riel tenga `position`.
+
+## Correo de invitación (desde 0.12)
+
+Un solo molde para el correo que activa una cuenta, igual en Ticket y Parte Diario: cabecera grafito con el sello (símbolo + DAYBOOK + producto en dorado) y la franja dorada, botón «Activar mi cuenta», recuadro con usuario, vencimiento y dirección de entrada, tres pasos, aviso de seguridad, el enlace a mano y una versión en texto plano con lo mismo. Está hecho para Gmail y Outlook: tablas, estilos en línea, botón VML para Outlook, adaptable bajo 480 px y sin imágenes remotas.
+
+```ts
+import {
+  buildInvitationEmail,
+  DAYBOOK_MARK_CID,
+  DAYBOOK_MARK_PNG_BASE64,
+} from "@daybook/design/correo/invitacion";
+
+const correo = buildInvitationEmail({
+  product: "parte-diario", // o "ticket"
+  name: "Ana Pérez",       // solo se usa «Ana»; sin nombre dice «Hola:»
+  email: "ana.perez@gmail.com",
+  url: enlaceDeActivacion, // http(s), sin credenciales
+  expiresAt: venceIso,
+  siteUrl: "https://…",
+  organization: null,      // «Obra Norte te dio acceso…»; sin él, «Te dimos acceso…»
+  replyable: true,         // false si las respuestas no llegan a una persona
+});
+// correo.subject, correo.preheader, correo.html, correo.text
+```
+
+El símbolo va en línea: adjunta `DAYBOOK_MARK_PNG_BASE64` (image/png) con Content-ID `DAYBOOK_MARK_CID`. Por ejemplo, en Resend `{ filename: "daybook.png", content: DAYBOOK_MARK_PNG_BASE64, content_type: "image/png", content_id: DAYBOOK_MARK_CID }`; en Apps Script, `inlineImages: { [DAYBOOK_MARK_CID]: blob }`.
+
+El módulo es puro (sin Node ni dependencias) y corre en el servidor. Los textos de cada producto están en `INVITATION_PRODUCTS`; un producto nuevo se agrega ahí con sus tres pasos. `src/marca/daybook-mark-correo.png` es `daybook-mark-on-dark.svg` dibujado sobre grafito a 96×96: los correos no muestran SVG.
 
 ## Cambiar un color
 
