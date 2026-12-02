@@ -1,5 +1,37 @@
 # Cambios
 
+## 0.11.0 — 2026-12-02
+
+- `riel.css`, la raya que se desliza: `.db-rail-marker`, una pieza que va
+  primera dentro de `.db-rail-scroll` y pinta el fondo y la raya dorada de la
+  fila marcada. La app pone su lugar en `--db-rail-marker-y` y
+  `--db-rail-marker-h` y después `data-ready`; desde ahí, al cambiar de vista
+  la raya va hasta la fila nueva en 220 ms en vez de saltar. Con la pieza
+  lista, la fila marcada deja de pintar su propio fondo; el texto no cambia.
+  Sin la pieza todo queda como en 0.10. `.db-rail-scroll` pasa a
+  `position: relative`.
+- `src/movimiento.css` (export `@daybook/design/movimiento.css`): el
+  movimiento común dentro de las vistas.
+  - `.db-row-in`: las filas de la primera carga entran en cascada, 180 ms cada
+    una y 30 ms entre filas; desde la octava, todas juntas. La app pone `--db-i`.
+  - `.db-seg` y `.db-seg-thumb`: el fondo de la opción elegida de un
+    segmentado o de unas pestañas se desliza a la nueva. La app pone
+    `--db-seg-x`, `--db-seg-w` y `data-ready`, y el color con su clase o con
+    `--db-seg-thumb-bg`; `--db-seg-inset` lo separa del borde de un control
+    con relleno. `.db-seg-thumb--line` es la barra de 2 px de las pestañas con
+    subrayado.
+  - `.db-cifra` con `.db-cifra-sube` y `.db-cifra-baja`: la cifra nueva entra
+    desde abajo si sube y desde arriba si baja, en 200 ms.
+  - Nada de esto va al escribir, al filtrar ni en acciones que se repiten.
+- Con movimiento reducido nada se desplaza: la raya del riel salta y solo se
+  funde al aparecer, el fondo del segmentado salta, y las filas y la cifra
+  aparecen en su lugar.
+- Token nuevo: `--db-duration-move` (220 ms), lo que tarda algo en ir de un
+  lugar a otro.
+- Pruebas: el token, el export, que cada animación y transición de
+  `movimiento.css` y `riel.css` tenga su caso de movimiento reducido, que
+  `movimiento.css` no traiga colores hexadecimales y las medidas de cada pieza.
+
 ## 0.10.1 — 2026-11-21
 
 - `.db-rail-scroll`: barra de desplazamiento fina y oscura. Con el tema claro

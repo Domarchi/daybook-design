@@ -9,7 +9,8 @@ Un cambio aquí llega a las tres apps subiendo la versión en cada una; nadie vu
 - `dist/tokens.css` — todo eso como variables `--db-*`, generado. **No se edita a mano.**
 - `src/estados.css` — lo único que no es un token: el **esqueleto de carga** (`.db-skeleton`, `.db-skeleton-row`, `.db-skeleton-card`) y el **vacío común** (`.db-empty` con `__icon`, `__title`, `__text`, `__action`). Escrito a mano, usa solo variables del paquete; las apps lo importan en vez de copiarlo. Ver el comentario de cabecera del archivo para el marcado.
 - `dist/marca.css` — el **sello de la familia**: `.db-lockup` (símbolo 48 px + DAYBOOK + producto en dorado, todo a la misma medida en las tres apps), `.db-lockup-descriptor`, `.db-mark` / `.db-mark--large` y `.db-brand-block` (bloque de marca del riel). Generado desde `src/marca.css` con el símbolo de `src/marca/` dentro; el marcado está en su cabecera.
-- `src/riel.css` — la **lista del riel**, debajo del bloque de marca: `.db-rail-nav`, `.db-rail-section` (título de grupo), `.db-rail-link` (fila de 44 px, marcada con `aria-current`), `.db-rail-count` (número; `--alert` en dorado cuando pide atención) y `.db-rail-divider`. Cada app conserva sus secciones y su pie; lo común es cómo se ven. Escrito a mano, solo con variables del paquete.
+- `src/riel.css` — la **lista del riel**, debajo del bloque de marca: `.db-rail-nav`, `.db-rail-section` (título de grupo), `.db-rail-link` (fila de 44 px, marcada con `aria-current`), `.db-rail-count` (número; `--alert` en dorado cuando pide atención) y `.db-rail-divider`. Cada app conserva sus secciones y su pie; lo común es cómo se ven. Escrito a mano, solo con variables del paquete. Desde 0.11, `.db-rail-marker`: la raya dorada que se desliza hasta la fila marcada.
+- `src/movimiento.css` — el **movimiento común dentro de las vistas** (desde 0.11): `.db-row-in` (filas que llegan en cascada), `.db-seg` / `.db-seg-thumb` (el fondo que se desliza en un segmentado o unas pestañas) y `.db-cifra` (un número que cambia). Ver «Movimiento adentro» más abajo.
 
 | Grupo | Variables |
 |---|---|
@@ -33,7 +34,7 @@ Escala (igual en los dos temas):
 | Peso / interlineado | `--db-weight-regular/medium/semibold/bold`, `--db-leading-tight/ui/body` |
 | Radios | `--db-radius-small` 4, `-control` 8, `-card` 12, `-overlay` 12, `-pill` |
 | Espacios | `--db-space-1` 4 … `--db-space-8` 64 |
-| Movimiento | `--db-duration-fast`, `--db-duration-enter`, `--db-ease-out` |
+| Movimiento | `--db-duration-fast` 120, `--db-duration-enter` 220, `--db-duration-move` 220 (ir de un lugar a otro), `--db-duration-exit` 200, `--db-ease-out` |
 | Botón | `--db-button-height` 44, `-padding-x` 16, `-font-size` 14, `-weight` semibold, `-radius` 8 |
 | Campo | `--db-field-height` 44, `-padding-x` 12, `-font-size` 14, `-radius` 8 (borde: `--db-border-strong`) |
 | Pastilla | `--db-badge-height` 24, `-padding-x` 8, `-font-size` 12, `-weight` semibold, `-radius` píldora, `-dot` 6 |
@@ -78,6 +79,7 @@ import "@daybook/design/tokens.css";
 import "@daybook/design/estados.css"; // esqueleto y vacío (desde 0.7)
 import "@daybook/design/marca.css";   // el logo de la familia (desde 0.8)
 import "@daybook/design/riel.css";    // la lista del riel (desde 0.9)
+import "@daybook/design/movimiento.css"; // movimiento dentro de las vistas (desde 0.11)
 ```
 
 Para Geist, cargar las fuentes con `next/font` y poner sus variables en `<html>` (no en
@@ -93,6 +95,74 @@ const mono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
 Luego cada app apunta sus variables propias a las del paquete, por ejemplo
 `--canvas: var(--db-bg);`. Las apps conservan sus nombres internos; lo que cambia es de
 dónde sale el valor.
+
+## Movimiento adentro (desde 0.11)
+
+Adentro se trabaja todo el turno: el movimiento es corto y solo confirma algo o
+muestra qué cambió. Nunca al escribir, al filtrar ni en acciones que se repiten.
+Con movimiento reducido nada se desplaza.
+
+| Pieza | Archivo | Qué hace | Qué pone la app |
+|---|---|---|---|
+| `.db-rail-marker` | `riel.css` | La raya dorada y el fondo de la fila marcada se mueven a la fila nueva en 220 ms | `--db-rail-marker-y`, `--db-rail-marker-h`, `data-ready` |
+| `.db-row-in` | `movimiento.css` | Las filas de la primera carga entran en cascada: 180 ms, 30 ms entre filas, hasta la octava | `--db-i` (número de fila) |
+| `.db-seg` + `.db-seg-thumb` | `movimiento.css` | El fondo de la opción elegida se desliza a la nueva en 220 ms; `--line` es una barra de 2 px para pestañas con subrayado | `--db-seg-x`, `--db-seg-w`, `data-ready`, el color (`--db-seg-thumb-bg` o su clase) y, si el control tiene relleno, `--db-seg-inset` |
+| `.db-cifra` + `.db-cifra-sube` / `-baja` | `movimiento.css` | La cifra nueva entra desde abajo si sube y desde arriba si baja, en 200 ms | Vuelve a montar el número (`key` = valor) con la clase según el sentido; al cargar, sin clase |
+
+El marcado de cada pieza está en la cabecera de su archivo. La raya del riel y el
+fondo del segmentado se miden igual: la app pone las variables, fuerza el cálculo y
+recién entonces pone `data-ready`; si todo llega junto, la pieza entra deslizándose
+desde la esquina en la primera pintura. Hasta que la raya tiene `data-ready`, la fila
+marcada se pinta sola, como en 0.10, así que no hay un cuadro sin marca.
+
+Ejemplo en React para el riel:
+
+```tsx
+import { useLayoutEffect, useRef } from "react";
+
+// Mide la fila marcada y lleva la raya hasta ella. `activo` cambia con la vista.
+export function useRailMarker(activo: string) {
+  const ref = useRef<HTMLSpanElement>(null);
+
+  useLayoutEffect(() => {
+    const pieza = ref.current;
+    const riel = pieza?.parentElement;
+    if (!pieza || !riel) return;
+
+    const medir = () => {
+      const fila = riel.querySelector<HTMLElement>('.db-rail-link[aria-current="page"], .db-rail-link.is-active');
+      if (!fila) {
+        pieza.removeAttribute("data-ready");
+        return;
+      }
+      pieza.style.setProperty("--db-rail-marker-y", `${fila.offsetTop}px`);
+      pieza.style.setProperty("--db-rail-marker-h", `${fila.offsetHeight}px`);
+      if (!pieza.hasAttribute("data-ready")) {
+        void pieza.offsetHeight; // la pieza toma su lugar antes de poder moverse
+        pieza.setAttribute("data-ready", "");
+      }
+    };
+
+    medir();
+    const observador = new ResizeObserver(medir);
+    observador.observe(riel.querySelector(".db-rail-nav") ?? riel);
+    return () => observador.disconnect();
+  }, [activo]);
+
+  return ref;
+}
+
+// En el riel:
+//   const raya = useRailMarker(pathname);
+//   <div className="db-rail-scroll">
+//     <span ref={raya} className="db-rail-marker" aria-hidden="true" />
+//     <nav className="db-rail-nav" aria-label="Navegación principal">…</nav>
+//   </div>
+```
+
+La pieza va en el JSX sin `style` ni `data-ready`: los pone el efecto, y si React
+también los manejara los pisaría en el render siguiente. `offsetTop` se mide respecto
+de `.db-rail-scroll` mientras nada entre la lista y el riel tenga `position`.
 
 ## Cambiar un color
 
