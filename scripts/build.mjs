@@ -1,5 +1,6 @@
-// Genera dist/tokens.css a partir de src/tokens.json y dist/marca.css a partir de
-// src/marca.css (con el símbolo de src/marca/ dentro).
+// Genera dist/tokens.css a partir de src/tokens.json, dist/marca.css a partir de
+// src/marca.css (con el símbolo de src/marca/ dentro) y dist/correo/invitacion.mjs a
+// partir de src/correo/invitacion.mjs (con el símbolo en PNG dentro, para el correo).
 //
 // El CSS sale con tres bloques:
 //   0. :root                → la escala (fuentes, tamaños, radios, espacios), igual en los dos temas.
@@ -66,9 +67,19 @@ export function generarMarca() {
     .replaceAll("__MARCA_OSCURA__", dataUri("daybook-mark-on-dark.svg"))}`;
 }
 
+// dist/correo/invitacion.mjs: el molde del correo de invitación con el símbolo en PNG
+// (los correos no muestran SVG). src/marca/daybook-mark-correo.png es el dibujo de
+// daybook-mark-on-dark.svg sobre grafito #11120f, a 96×96.
+export function generarCorreo() {
+  const plantilla = readFileSync(join(raiz, "src/correo/invitacion.mjs"), "utf8");
+  const png = readFileSync(join(raiz, "src/marca/daybook-mark-correo.png")).toString("base64");
+  return `// @daybook/design ${version} — generado desde src/correo/invitacion.mjs y src/marca/daybook-mark-correo.png. No editar a mano.\n${plantilla.replaceAll("__MARCA_CORREO_PNG__", png)}`;
+}
+
 const salidas = [
   ["dist/tokens.css", generar],
   ["dist/marca.css", generarMarca],
+  ["dist/correo/invitacion.mjs", generarCorreo],
 ];
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
